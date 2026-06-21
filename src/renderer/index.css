@@ -1,5 +1,86 @@
-:root {
+:root,
+[data-theme="dark"] {
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #1f1f1f;
+  --bg-tertiary: #2a2a2a;
+  --text-primary: #e5e5e5;
+  --text-muted: #888;
+  --text-dim: #666;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --border: #2a2a2a;
+  --border-light: #262626;
+
+  /* Severity colors (Q12) */
+  --info: #3b82f6;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+
+  /* Badge colors */
+  --badge-pending-bg: #2a2a2a;
+  --badge-pending-text: #666;
+  --badge-loading-bg: #2a3550;
+  --badge-loading-text: #8fb1ff;
+  --badge-fresh-bg: #1f3a25;
+  --badge-fresh-text: #8ddc9e;
+  --badge-cache-bg: #2c2c46;
+  --badge-cache-text: #b5b7e8;
+  --badge-pass-bg: #2a2a2a;
+  --badge-pass-text: #777;
+  --badge-error-bg: #4a1f1f;
+  --badge-error-text: #f5a0a0;
+
+  /* Sizing */
+  --sidebar-width: 280px;   /* Placeholder token — panel widths managed by react-resizable-panels at runtime */
+  --history-width: 320px;   /* Placeholder token — panel widths managed by react-resizable-panels at runtime */
+  --topbar-height: 41px;
+  --splitter-hit: 4px;
+  --splitter-visible: 1px;
+
   color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --bg-tertiary: #e5e5e5;
+  --text-primary: #1a1a1a;
+  --text-muted: #666;
+  --text-dim: #999;
+  --accent: #2563eb;
+  --accent-hover: #3b82f6;
+  --border: #e5e5e5;
+  --border-light: #ebebeb;
+
+  --warning: #d97706;
+  --error: #dc2626;
+  --info: #2563eb;
+  --success: #059669;
+
+  --badge-pending-bg: #e5e5e5;
+  --badge-pending-text: #888;
+  --badge-loading-bg: #dbeafe;
+  --badge-loading-text: #1d4ed8;
+  --badge-fresh-bg: #d1fae5;
+  --badge-fresh-text: #065f46;
+  --badge-cache-bg: #e0e7ff;
+  --badge-cache-text: #4338ca;
+  --badge-pass-bg: #e5e5e5;
+  --badge-pass-text: #888;
+  --badge-error-bg: #fee2e2;
+  --badge-error-text: #b91c1c;
+
+  color-scheme: light;
+}
+
+[data-theme="light"] .error-banner {
+  border-color: var(--error);
+  background: #fff0f0; /* deliberate: light pink tint for light-theme error visibility */
+  color: var(--badge-error-text);
+}
+
+:root {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
   font-size: 14px;
   line-height: 1.55;
@@ -15,8 +96,8 @@ body,
   margin: 0;
   padding: 0;
   height: 100%;
-  background: #1a1a1a;
-  color: #e5e5e5;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 .app {
@@ -25,38 +106,172 @@ body,
   flex-direction: column;
 }
 
+/* ── Panel layout ─────────────────────────────────────────────── */
+
+.panel {
+  height: 100%;
+  overflow: auto;
+}
+
+.sidebar-panel {
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+}
+
+.content-panel {
+  background: var(--bg-primary);
+}
+
+.history-panel {
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border);
+}
+
+.history-collapsed-bar {
+  width: 32px;
+  min-width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border);
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 150ms ease-out;
+}
+
+.history-collapsed-bar:hover {
+  color: var(--accent);
+}
+
+/* ── Splitter ─────────────────────────────────────────────────── */
+
+.splitter {
+  width: var(--splitter-hit);
+  min-width: var(--splitter-hit);
+  background: transparent;
+  position: relative;
+  cursor: col-resize;
+  transition: background 200ms ease-out;
+  flex-shrink: 0;
+}
+
+.splitter::after {
+  content: '';
+  position: absolute;
+  left: calc((var(--splitter-hit) - var(--splitter-visible)) / 2);
+  top: 0;
+  bottom: 0;
+  width: var(--splitter-visible);
+  background: var(--border);
+  transition: background 200ms ease-out;
+}
+
+.splitter:hover::after {
+  background: var(--accent);
+  width: 2px;
+  left: calc((var(--splitter-hit) - 2px) / 2);
+}
+
+/* ── Empty states ──────────────────────────────────────────────── */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 32px 24px;
+  text-align: center;
+  gap: 8px;
+}
+
+.empty-icon {
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.empty-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.empty-cta {
+  margin-top: 8px;
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 150ms ease-out, border-color 150ms ease-out;
+}
+
+.empty-cta:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.empty-cta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Loading state ─────────────────────────────────────────────── */
+
 .loading {
   margin: auto;
-  color: #888;
+  color: var(--text-muted);
   font-size: 13px;
 }
+
+/* ── Error banner ──────────────────────────────────────────────── */
 
 .error-banner {
   margin: 24px;
   padding: 16px 20px;
-  border: 1px solid #5a2d2d;
-  background: #2a1a1a;
-  color: #f5b8b8;
+  border: 1px solid var(--error);
+  background: var(--bg-primary);
+  color: var(--badge-error-text);
   border-radius: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
   white-space: pre-wrap;
 }
 
+/* ── Topbar ────────────────────────────────────────────────────── */
+
 .topbar {
   flex: 0 0 auto;
   padding: 10px 16px;
-  border-bottom: 1px solid #2a2a2a;
-  background: #1f1f1f;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
-  color: #999;
+  color: var(--text-muted);
 }
+
+/* ── Content area ──────────────────────────────────────────────── */
 
 .content {
   flex: 1;
-  overflow: auto;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
 }
+
+/* ── Translation view (2-column grid) ──────────────────────────── */
 
 .translation-view {
   display: grid;
@@ -72,8 +287,8 @@ body,
 .block {
   align-self: start;
   padding: 12px 16px;
-  border-bottom: 1px solid #262626;
-  border-right: 1px solid #262626;
+  border-bottom: 1px solid var(--border-light);
+  border-right: 1px solid var(--border-light);
   min-width: 0;
 }
 
@@ -88,18 +303,20 @@ body,
   word-break: break-word;
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
   font-size: 14px;
-  color: #e5e5e5;
+  color: var(--text-primary);
 }
 
 .block.source pre {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12.5px;
-  color: #c8c8c8;
+  color: var(--text-muted);
 }
 
 .block .dim {
-  color: #666;
+  color: var(--text-dim);
 }
+
+/* ── Badges ────────────────────────────────────────────────────── */
 
 .badge {
   display: inline-block;
@@ -113,37 +330,39 @@ body,
 }
 
 .badge-pending {
-  background: #2a2a2a;
-  color: #666;
+  background: var(--badge-pending-bg);
+  color: var(--badge-pending-text);
 }
 
 .badge-loading {
-  background: #2a3550;
-  color: #8fb1ff;
+  background: var(--badge-loading-bg);
+  color: var(--badge-loading-text);
 }
 
 .badge-fresh {
-  background: #1f3a25;
-  color: #8ddc9e;
+  background: var(--badge-fresh-bg);
+  color: var(--badge-fresh-text);
 }
 
 .badge-cache {
-  background: #2c2c46;
-  color: #b5b7e8;
+  background: var(--badge-cache-bg);
+  color: var(--badge-cache-text);
 }
 
 .badge-pass {
-  background: #2a2a2a;
-  color: #777;
+  background: var(--badge-pass-bg);
+  color: var(--badge-pass-text);
 }
 
 .badge-error {
-  background: #4a1f1f;
-  color: #f5a0a0;
+  background: var(--badge-error-bg);
+  color: var(--badge-error-text);
 }
 
+/* ── Error text (inline error inside translation cell) ─────────── */
+
 .error-text {
-  color: #f5a0a0 !important;
+  color: var(--badge-error-text) !important;
   font-size: 12px !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
 }

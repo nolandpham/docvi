@@ -1,0 +1,70 @@
+/* react-resizable-panels overrides (§10.2 Q14).
+   Handle = 4px hit area, 1px visible line, 200ms hover delay → 2px accent. */
+
+[data-panel-resize-handle-id] {
+  position: relative;
+  flex: 0 0 4px;
+  background: transparent;
+  transition: background var(--t-snappy);
+}
+
+[data-panel-resize-handle-id][data-panel-group-direction='horizontal'] {
+  cursor: col-resize;
+}
+
+[data-panel-resize-handle-id][data-panel-group-direction='vertical'] {
+  cursor: row-resize;
+}
+
+/* The 1px visible line, centered inside the 4px hit area. */
+[data-panel-resize-handle-id]::before {
+  content: '';
+  position: absolute;
+  background: var(--border);
+  transition:
+    background var(--t-snappy),
+    width var(--t-snappy),
+    height var(--t-snappy);
+}
+
+[data-panel-resize-handle-id][data-panel-group-direction='horizontal']::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+[data-panel-resize-handle-id][data-panel-group-direction='vertical']::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+/* Hover after 200ms, drag, or focus → 2px accent line. */
+[data-panel-resize-handle-id]:hover {
+  transition-delay: 200ms;
+}
+
+[data-panel-resize-handle-id]:hover::before,
+[data-panel-resize-handle-id][data-resize-handle-active]::before,
+[data-panel-resize-handle-id]:focus-visible::before {
+  background: var(--accent);
+  transition-delay: 200ms;
+}
+
+[data-panel-resize-handle-id][data-panel-group-direction='horizontal']:hover::before,
+[data-panel-resize-handle-id][data-panel-group-direction='horizontal'][data-resize-handle-active]::before {
+  width: 2px;
+}
+
+[data-panel-resize-handle-id][data-panel-group-direction='vertical']:hover::before,
+[data-panel-resize-handle-id][data-panel-group-direction='vertical'][data-resize-handle-active]::before {
+  height: 2px;
+}
+
+[data-panel-resize-handle-id][data-resize-handle-active]::before {
+  transition-delay: 0ms;
+}
