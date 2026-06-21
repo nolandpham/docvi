@@ -18,9 +18,11 @@
   },
   "dependencies": {
     "dotenv": "^16.4.5",
+    "lucide-react": "^1.21.0",
     "markdown-it": "^14.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-resizable-panels": "^4.11.2",
     "zod": "^3.23.8"
   },
   "devDependencies": {

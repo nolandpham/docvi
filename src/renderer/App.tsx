@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Group, Panel, Separator, type PanelImperativeHandle } from 'react-resizable-panels';
+import { FolderOpen, BookOpen } from 'lucide-react';
 import {
   IpcChannels,
   type AppInitEvent,
@@ -8,6 +10,7 @@ import {
   type TranslateErrorEvent
 } from '@shared/ipc-types';
 import { TranslationView, type BlockState } from './components/TranslationView';
+import { EmptyState } from './components/EmptyState';
 
 const DOC_ID = 'main';
 
@@ -16,7 +19,13 @@ export function App(): JSX.Element {
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [states, setStates] = useState<Record<string, BlockState>>({});
   const [topError, setTopError] = useState<string | null>(null);
+  const [historyCollapsed, setHistoryCollapsed] = useState(true);
   const initStarted = useRef(false);
+  const historyPanelRef = useRef<PanelImperativeHandle | null>(null);
+
+  const expandHistory = (): void => {
+    historyPanelRef.current?.expand();
+  };
 
   // 1. Listen for app:init from main, then kick off load + translate.
   useEffect(() => {
@@ -100,22 +109,69 @@ export function App(): JSX.Element {
     );
   }
 
-  if (!filePath || blocks.length === 0) {
-    return (
-      <div className="app">
-        <p className="loading">Đang tải...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="app">
       <header className="topbar">
-        <span className="filepath">{filePath}</span>
+        <span className="filepath">{filePath || 'docvi'}</span>
       </header>
-      <main className="content">
-        <TranslationView blocks={blocks} states={states} />
-      </main>
+      <div className="content">
+        <Group orientation="horizontal">
+          {/* Sidebar */}
+          <Panel defaultSize={280} minSize={200} maxSize={480}>
+            <div className="panel sidebar-panel">
+              <EmptyState
+                icon={FolderOpen}
+                title="Chưa có folder trong workspace"
+                cta="+ Thêm folder"
+                ctaDisabled={true}
+              />
+            </div>
+          </Panel>
+
+          <Separator className="splitter" />
+
+          {/* Content area */}
+          <Panel minSize={480}>
+            <div className="panel content-panel">
+              {!filePath || blocks.length === 0 ? (
+                <p className="loading">Đang tải...</p>
+              ) : (
+                <TranslationView blocks={blocks} states={states} />
+              )}
+            </div>
+          </Panel>
+
+          <Separator className="splitter" />
+
+          {/* History panel — collapsed by default */}
+          <Panel
+            panelRef={historyPanelRef}
+            defaultSize={0}
+            minSize={240}
+            maxSize={480}
+            collapsible
+            collapsedSize={0}
+            onResize={(size) => {
+              setHistoryCollapsed(size.asPercentage === 0);
+            }}
+          >
+            <div className="panel history-panel">
+              <EmptyState
+                icon={BookOpen}
+                title="Chưa có lịch sử dịch"
+                cta="Mở Quick Translate ↗"
+                ctaDisabled={true}
+              />
+            </div>
+          </Panel>
+        </Group>
+
+        {historyCollapsed && (
+          <div className="history-collapsed-bar" onClick={expandHistory} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); expandHistory(); } }} role="button" tabIndex={0} aria-label="Mở lịch sử dịch">
+            <BookOpen size={18} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
